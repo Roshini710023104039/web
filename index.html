@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>LearnOnline</title>
+
+<style>
+body{
+    font-family:Arial;
+    background:#f4f6f8;
+    margin:0;
+}
+
+/* HEADER */
+header{
+    background:#1e90ff;
+    color:white;
+    padding:15px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+}
+nav a{
+    color:white;
+    margin-left:15px;
+    cursor:pointer;
+    font-weight:bold;
+}
+
+/* COURSES */
+.container{
+    text-align:center;
+    padding:20px;
+}
+.course{
+    background:white;
+    width:260px;
+    margin:20px;
+    padding:15px;
+    display:inline-block;
+    border-radius:8px;
+    box-shadow:0 4px 10px rgba(0,0,0,.1);
+}
+.course img{
+    width:100%;
+    height:150px;
+    border-radius:6px;
+    cursor:pointer;
+}
+
+/* BUTTON */
+button{
+    background:#28a745;
+    color:white;
+    border:none;
+    padding:8px 12px;
+    border-radius:5px;
+    margin-top:10px;
+    cursor:pointer;
+}
+
+/* MODAL */
+.modal{
+    display:none;
+    position:fixed;
+    top:0;left:0;
+    width:100%;height:100%;
+    background:rgba(0,0,0,.6);
+}
+.box{
+    background:white;
+    padding:20px;
+    width:300px;
+    margin:120px auto;
+    border-radius:8px;
+    text-align:center;
+    position:relative;
+}
+input{
+    width:90%;
+    padding:8px;
+}
+
+/* CLOSE BUTTON */
+.closeBtn{
+    position:absolute;
+    top:10px;
+    right:15px;
+    font-size:20px;
+    font-weight:bold;
+    cursor:pointer;
+    color:#333;
+}
+.closeBtn:hover{
+    color:red;
+}
+
+/* FOOTER */
+footer{
+    background:#1e90ff;
+    color:white;
+    padding:15px;
+    text-align:center;
+    margin-top:30px;
+}
+</style>
+</head>
+
+<body onload="updateHeader()">
+
+<header>
+<h2>📘 LearnOnline</h2>
+<nav id="navLinks">
+  <!-- Header links will be dynamically updated -->
+</nav>
+</header>
+
+<div class="container">
+<h2>Our Courses</h2>
+
+<div class="course">
+<img src="https://images.unsplash.com/photo-1587620962725-abab7fe55159"
+onclick="openCourse('HTML Basics')">
+<h3>HTML Basics</h3>
+<button onclick="enroll('HTML Basics')">Enroll</button>
+</div>
+
+<div class="course">
+<img src="https://images.unsplash.com/photo-1505685296765-3a2736de412f"
+onclick="openCourse('CSS Mastery')">
+<h3>CSS Mastery</h3>
+<button onclick="enroll('CSS Mastery')">Enroll</button>
+</div>
+
+<div class="course">
+<img src="https://images.unsplash.com/photo-1517694712202-14dd9538aa97"
+onclick="openCourse('JavaScript')">
+<h3>JavaScript</h3>
+<button onclick="enroll('JavaScript')">Enroll</button>
+</div>
+
+<div class="course">
+<img src="https://images.unsplash.com/photo-1515879218367-8466d910aaa4?auto=format&fit=crop&w=900&q=80"
+     alt="Python Programming Course"
+     onclick="openCourse('Python Programming')">
+<h3>Python Programming</h3>
+<button onclick="enroll('Python Programming')">Enroll</button>
+</div>
+
+<!-- LOGIN -->
+<div class="modal" id="loginModal">
+  <div class="box">
+    <span class="closeBtn" onclick="loginModal.style.display='none'">&times;</span>
+    <h3>Login</h3>
+    <input id="loginEmail" placeholder="Email"><br><br>
+    <input id="loginPass" type="password" placeholder="Password"><br><br>
+    <button onclick="loginUser()">Login</button>
+  </div>
+</div>
+
+<!-- REGISTER -->
+<div class="modal" id="registerModal">
+  <div class="box">
+    <span class="closeBtn" onclick="registerModal.style.display='none'">&times;</span>
+    <h3>Register</h3>
+    <input id="regEmail" placeholder="Email"><br><br>
+    <input id="regPass" type="password" placeholder="Password"><br><br>
+    <button onclick="registerUser()">Register</button>
+  </div>
+</div>
+
+<footer>
+<p>© 2026 LearnOnline</p>
+<!-- ABOUT US & CONTACT US SMALL FOOTER SECTIONS -->
+<div style="background:#e6f0fa; padding:15px 0; display:flex; justify-content:center; flex-wrap:wrap; gap:30px; text-align:center; font-size:13px; color:#333;">
+  
+  <div style="max-width:250px;">
+    <h4>About Us</h4>
+    <p style="margin:5px 0; line-height:1.4;">
+      LearnOnline is a modern platform offering online courses in programming, web development, and more.
+    </p>
+  </div>
+  
+  <div style="max-width:250px;">
+    <h4>Contact Us</h4>
+    <p style="margin:5px 0; line-height:1.4;">
+      Email: support@learnonline.com<br>
+      Phone: +91 9876543210<br>
+      Address: 123 Learning Street, Chennai, India
+    </p>
+  </div>
+
+</div>
+</footer>
+
+<script>
+// STORAGE FUNCTIONS
+function getUsers(){
+    return JSON.parse(localStorage.getItem("users")) || {};
+}
+function saveUsers(u){
+    localStorage.setItem("users", JSON.stringify(u));
+}
+
+// DYNAMIC HEADER
+function updateHeader() {
+    const nav = document.getElementById("navLinks");
+    const user = localStorage.getItem("currentUser");
+    if(user){
+        nav.innerHTML = `
+            <a onclick="goMyCourses()">My Courses</a>
+            <a onclick="logoutUser()">Logout</a>
+        `;
+    } else {
+        nav.innerHTML = `
+            <a onclick="openLogin()">Sign In</a>
+            <a onclick="openRegister()">Sign Up</a>
+        `;
+    }
+}
+
+// MODALS
+function openLogin(){ loginModal.style.display="block"; }
+function openRegister(){ registerModal.style.display="block"; }
+
+// REGISTER
+function registerUser(){
+    let email = regEmail.value.trim();
+    let pass = regPass.value.trim();
+    if(email === "" || pass === ""){
+        alert("Please fill all fields");
+        return;
+    }
+    let users = getUsers();
+    if(users[email]){
+        alert("User already exists. Please login.");
+        return;
+    }
+    users[email] = { password: pass, courses: [] };
+    saveUsers(users);
+    alert("Registration successful! Please login.");
+    regEmail.value = "";
+    regPass.value = "";
+    registerModal.style.display="none";
+    openLogin();
+}
+
+// LOGIN
+function loginUser(){
+    let email = loginEmail.value.trim();
+    let pass = loginPass.value.trim();
+    if(email === "" || pass === ""){
+        alert("Please enter email and password");
+        return;
+    }
+    let users = getUsers();
+    if(!users[email]){
+        alert("User not found. Please sign up first.");
+        return;
+    }
+    if(users[email].password !== pass){
+        alert("Incorrect password");
+        return;
+    }
+    localStorage.setItem("currentUser", email);
+    alert("Login successful!");
+    loginEmail.value = "";
+    loginPass.value = "";
+    loginModal.style.display="none";
+    updateHeader();
+}
+
+// ENROLL
+function enroll(course){
+    let user = localStorage.getItem("currentUser");
+    if(!user){
+        alert("Please login first");
+        openLogin();
+        return;
+    }
+    let users = getUsers();
+    if(users[user].courses.includes(course)){
+        alert("Already enrolled");
+        return;
+    }
+    users[user].courses.push(course);
+    saveUsers(users);
+    alert("Enrolled successfully!");
+}
+
+// OPEN COURSE
+function openCourse(course){
+    let user = localStorage.getItem("currentUser");
+    if(!user){
+        alert("Please login first");
+        openLogin();
+        return;
+    }
+    localStorage.setItem("currentCourse", course);
+    window.location.href="course.html";
+}
+
+// MY COURSES
+function goMyCourses(){ window.location.href="my-courses.html"; }
+
+// LOGOUT & REMOVE USER PERMANENTLY
+function logoutUser() {
+    const user = localStorage.getItem("currentUser");
+    if(!user){
+        alert("No user is logged in.");
+        return;
+    }
+
+    // Remove current user from users object
+    let users = getUsers();
+    delete users[user];
+    saveUsers(users);
+
+    // Remove currentUser
+    localStorage.removeItem("currentUser");
+
+    alert("You have been logged out and your account has been removed!");
+    updateHeader();
+
+    // Optional: reload home page
+    window.location.href = window.location.href.split("#")[0];
+}
+</script>
+
+</body>
+</html>
